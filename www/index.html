@@ -84,7 +84,7 @@ body{font-family:'Heebo',sans-serif;background:var(--darker);color:var(--white);
 .stbtn:hover{transform:translateY(-2px);box-shadow:0 7px 24px rgba(212,160,23,.45)}
 
 /* ═══ GAME ═══ */
-#game{flex-direction:column;height:100dvh;overflow:hidden}
+#game{flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
 .ghdr{position:relative;z-index:10;background:rgba(10,22,40,.96);
   border-bottom:1px solid rgba(212,160,23,.22);padding:6px 10px;
   display:flex;align-items:center;gap:6px;backdrop-filter:blur(10px);flex-shrink:0;direction:rtl}
@@ -342,7 +342,7 @@ body{font-family:'Heebo',sans-serif;background:var(--darker);color:var(--white);
 #mem-setup{align-items:center;padding:24px 14px 40px;position:relative}
 
 /* ════ MEMORY GAME ════ */
-#mem-game{flex-direction:column;height:100dvh;overflow:hidden}
+#mem-game{flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
 .mem-body{flex:1;display:flex;align-items:center;justify-content:center;
   padding:8px;overflow:hidden}
 #mem-board{display:grid;gap:6px;justify-content:center;align-content:center}
@@ -481,10 +481,11 @@ body{-webkit-tap-highlight-color:transparent;--st:max(env(safe-area-inset-top),v
 #game.stack .spdbw{max-width:260px}
 .sphdr{letter-spacing:0;font-size:.85rem}
 .rbox,.rframe,.revbox{width:var(--fw,110px);height:var(--fh,110px)}
-#spinp:has(#revb[style*="block"]) .rbox{display:none}
+#spinp.shown .rbox{display:none}
 .stblh,.stbl .srow{direction:rtl;grid-template-columns:20px 1fr 40px 32px 48px 56px}
 .stblh div:nth-child(n+3){text-align:center}
 .sp .slbl,.sp .spst,.spinbtn{direction:rtl}
+@media(max-width:340px){.ghdr{gap:4px;padding-left:6px;padding-right:6px}.hbtn{min-width:38px;padding:4px}.schip{font-size:.7rem;padding:3px 5px}.home-games{gap:8px}.ovc{padding:22px 16px}}
 </style>
 </head>
 <body>
@@ -1306,7 +1307,7 @@ function buildSpinUI(){
 }
 function resetSpinUI(){
   document.getElementById('rcov').classList.remove('hidden');document.getElementById('rcov').textContent='🎰';
-  document.getElementById('revb').style.display='none';document.getElementById('revb').style.backgroundImage='';
+  $('spinp').classList.remove('shown');document.getElementById('revb').style.display='none';document.getElementById('revb').style.backgroundImage='';
   document.getElementById('slbl').innerHTML='לחץ לקבלת חלק!';
   document.getElementById('spinbtn').disabled=false;document.getElementById('spdw').classList.add('hidden');
 }
@@ -1330,7 +1331,7 @@ function doSpin(){
   const idx=~~(Math.random()*S.trayPieces.length);
   S.spinPiece=S.trayPieces[idx];S.spinActive=true;
   document.getElementById('spinbtn').disabled=true;
-  document.getElementById('revb').style.display='none';
+  $('spinp').classList.remove('shown');document.getElementById('revb').style.display='none';
   document.getElementById('rcov').classList.remove('hidden');
   document.getElementById('spdw').classList.add('hidden');
   buildReelStrip();
@@ -1352,7 +1353,7 @@ function finishSpin(){
   rev.style.backgroundImage=`url("${gameImg}")`;
   rev.style.backgroundSize=`${fw*S.cols}px ${fh*S.rows}px`;
   rev.style.backgroundPosition=`${-(col*fw)}px ${-(row*fh)}px`;
-  rev.style.display='block';
+  rev.style.display='block';$('spinp').classList.add('shown');
   document.getElementById('slbl').innerHTML='מצא את המקום שלו בלוח';
   S.spinStart=T.sec();
   document.getElementById('spdw').classList.remove('hidden');

@@ -1,0 +1,8 @@
+{
+  "appId": "com.chaiapps.nechashim",
+  "appName": "קרב נחשים",
+  "webDir": "www",
+  "server": { "url": "https://emona501-prog.github.io/trivia-breslov/snake.html", "cleartext": false, "errorPath": "index.html" },
+  "android": { "backgroundColor": "#0b1430" },
+  "plugins": { "SplashScreen": { "launchShowDuration": 600, "backgroundColor": "#0b1430", "showSpinner": false, "androidScaleType": "CENTER_CROP" } }
+}

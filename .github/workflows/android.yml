@@ -4,6 +4,7 @@ name: Build APK
 on:
   push:
     branches: [main]
+    paths-ignore: ['nechashim/**', '.github/workflows/nechashim.yml', 'README.md']
   workflow_dispatch:
 permissions:
   contents: write

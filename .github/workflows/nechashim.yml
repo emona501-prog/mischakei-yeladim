@@ -1,0 +1,54 @@
+# בונה APK חתום של "קרב נחשים" (אפליקציה נפרדת). המשחק נטען מהאתר ולכן תמיד מעודכן,
+# ועותק שלו נארז בפנים כדי שאפשר יהיה לשחק מול המחשב גם בלי אינטרנט.
+name: Build Snake APK
+on:
+  push:
+    branches: [main]
+    paths: ['nechashim/**', '.github/workflows/nechashim.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: build-apk
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/checkout@v4
+        with: { repository: emona501-prog/trivia-breslov, path: _site }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: מפתח החתימה
+        env:
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: bash android/signing-key.sh
+      - name: קובצי המשחק
+        working-directory: nechashim
+        run: |
+          mkdir -p www
+          cp ../_site/snake.html www/index.html
+          cp ../_site/version.json ../_site/manifest.webmanifest ../_site/icon-192.png ../_site/icon-512.png ../_site/apple-touch-icon.png www/
+          npm install --no-audit --no-fund
+          npx cap sync android
+      - name: בניית APK חתום
+        working-directory: nechashim/android
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/release.jks
+          KEYSTORE_PASS: ${{ env.KS_PASS }}
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          export VERSION_NAME=$(jq -r .version ../version.json); echo "V=$VERSION_NAME" >> "$GITHUB_ENV"
+          chmod +x gradlew; set -o pipefail
+          ./gradlew assembleRelease --no-daemon --stacktrace 2>&1 | tee "$RUNNER_TEMP/gradle.log" || { M=$(grep -v "^\s*$" "$RUNNER_TEMP/gradle.log" | grep -B30 -A12 "What went wrong" | head -60 | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g'); echo "::error title=gradle::$M"; exit 1; }
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/nechashim.apk"
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: nechashim-v${{ env.V }}
+          name: קרב נחשים ${{ env.V }}
+          body_path: nechashim/RELEASE_NOTES.md
+          files: nechashim.apk
+          make_latest: false
