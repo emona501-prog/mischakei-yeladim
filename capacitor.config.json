@@ -1,0 +1,16 @@
+{
+  "appId": "com.chaiapps.yeladim",
+  "appName": "משחקי ילדים",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#0a1628"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 500,
+      "backgroundColor": "#0a1628",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_CROP"
+    }
+  }
+}
